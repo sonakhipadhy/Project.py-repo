@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}FAQs & Support | SmartBus Cloud{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="text-center mb-5 max-w-2xl mx-auto">
+    <h2 class="fw-extrabold mb-2">How can we help you?</h2>
+    <p class="text-muted">Find quick answers to common questions or reach out directly to our 24/7 passenger support team.</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- FAQ Section -->
+    <div class="col-lg-7">
+      <div class="card card-custom p-4">
+        <h4 class="fw-bold mb-4"><i class="fas fa-question-circle text-primary me-2"></i> Frequently Asked Questions</h4>
+
+        <div class="accordion accordion-flush" id="faqAccordion">
+          {% for faq in faqs %}
+            <div class="accordion-item card-custom mb-3 border rounded-3">
+              <h2 class="accordion-header" id="faqHead{{ faq.id }}">
+                <button class="accordion-button collapsed fw-semibold bg-transparent" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse{{ faq.id }}">
+                  <span class="badge bg-primary bg-opacity-10 text-primary me-2">{{ faq.get_category_display }}</span>
+                  {{ faq.question }}
+                </button>
+              </h2>
+              <div id="faqCollapse{{ faq.id }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted small">
+                  {{ faq.answer }}
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-muted">No FAQs found.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Support Form -->
+    <div class="col-lg-5">
+      <div class="card card-custom p-4 shadow-sm">
+        <h4 class="fw-bold mb-3"><i class="fas fa-headset text-success me-2"></i> Contact Passenger Support</h4>
+        <p class="text-muted small mb-4">Have an urgent issue regarding your booking or refund? Drop us a message.</p>
+
+        <form action="{% url 'faq_support' %}" method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Your Name</label>
+            <input type="text" name="name" class="form-control" value="{{ user.get_full_name|default:user.username }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Email Address</label>
+            <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Subject</label>
+            <select name="subject" class="form-select" required>
+              <option value="Booking Enquiry">Booking Enquiry</option>
+              <option value="Payment & Refund">Payment & Refund Status</option>
+              <option value="Bus Schedule & Delay">Bus Schedule & Boarding Info</option>
+              <option value="Operator Feedback">Operator Feedback</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Message</label>
+            <textarea name="message" rows="4" class="form-control" placeholder="Describe your query in detail..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100 fw-bold rounded-pill">
+            <i class="fas fa-paper-plane me-1"></i> Send Support Request
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

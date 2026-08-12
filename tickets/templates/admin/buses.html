@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Approve Fleet Buses | SmartBus Cloud Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card card-custom p-4">
+    <h4 class="fw-bold mb-3"><i class="fas fa-check-double text-warning me-2"></i> Operator Bus Approval Queue</h4>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Bus Number</th>
+            <th>Bus Name</th>
+            <th>Type</th>
+            <th>Capacity</th>
+            <th>Operator</th>
+            <th>Approval Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in buses %}
+            <tr>
+              <td class="fw-bold text-primary">{{ b.bus_number }}</td>
+              <td>{{ b.bus_name }}</td>
+              <td><span class="badge bg-info text-dark">{{ b.get_bus_type_display }}</span></td>
+              <td>{{ b.capacity }} Seats</td>
+              <td>{{ b.operator.get_full_name|default:b.operator.username }}</td>
+              <td>
+                {% if b.is_approved %}
+                  <span class="badge bg-success">Approved</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending Review</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if not b.is_approved %}
+                  <form action="{% url 'approve_buses' %}" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="bus_id" value="{{ b.id }}">
+                    <input type="hidden" name="action" value="approve">
+                    <button type="submit" class="btn btn-sm btn-success fw-bold">Approve Bus</button>
+                  </form>
+                {% else %}
+                  <form action="{% url 'approve_buses' %}" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="bus_id" value="{{ b.id }}">
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

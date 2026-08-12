@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Secure Checkout | SmartBus Cloud{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-4xl mx-auto">
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-8">
+      <div class="card card-custom p-4 shadow-lg border-0">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+          <div>
+            <h4 class="fw-bold mb-1"><i class="fas fa-lock text-success me-2"></i> Payment Gateway Simulation</h4>
+            <div class="text-muted small">Choose your preferred payment method to finalize your booking</div>
+          </div>
+          <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2">SSL Secured</span>
+        </div>
+
+        <!-- Trip Brief Card -->
+        <div class="bg-body-tertiary p-3 rounded-3 mb-4 border">
+          <div class="row g-2">
+            <div class="col-6">
+              <span class="text-muted small">Bus:</span>
+              <div class="fw-semibold">{{ schedule.bus.bus_name }}</div>
+            </div>
+            <div class="col-6 text-end">
+              <span class="text-muted small">Seats ({{ seat_count }}):</span>
+              <div class="fw-bold text-primary">{{ seats_list|join:", " }}</div>
+            </div>
+            <div class="col-6">
+              <span class="text-muted small">Route:</span>
+              <div class="fw-semibold">{{ schedule.route.source }} &rarr; {{ schedule.route.destination }}</div>
+            </div>
+            <div class="col-6 text-end">
+              <span class="text-muted small">Total Fare:</span>
+              <div class="h5 fw-bold text-success mb-0">₹{{ total_fare }}</div>
+            </div>
+          </div>
+        </div>
+
+        <form action="{% url 'payment_gateway' %}" method="POST">
+          {% csrf_token %}
+
+          <!-- Payment Tabs -->
+          <ul class="nav nav-pills nav-justified mb-4 gap-2" id="paymentTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active fw-bold border" id="upi-tab" data-bs-toggle="pill" data-bs-target="#upi-pane" type="button">
+                <i class="fas fa-qrcode me-2 text-warning"></i> UPI / QR Code
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link fw-bold border" id="card-tab" data-bs-toggle="pill" data-bs-target="#card-pane" type="button">
+                <i class="fas fa-credit-card me-2 text-primary"></i> Credit / Debit Card
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link fw-bold border" id="netbanking-tab" data-bs-toggle="pill" data-bs-target="#netbanking-pane" type="button">
+                <i class="fas fa-university me-2 text-info"></i> Net Banking
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content mb-4" id="paymentTabContent">
+            
+            <!-- UPI Pane -->
+            <div class="tab-pane fade show active text-center py-3" id="upi-pane">
+              <div class="mb-3">
+                <div class="p-3 bg-white d-inline-block rounded-3 border shadow-sm">
+                  <!-- Simulated QR Code SVG -->
+                  <svg width="140" height="140" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="100" fill="white"/>
+                    <rect x="10" y="10" width="30" height="30" fill="black"/>
+                    <rect x="15" y="15" width="20" height="20" fill="white"/>
+                    <rect x="20" y="20" width="10" height="10" fill="black"/>
+                    <rect x="60" y="10" width="30" height="30" fill="black"/>
+                    <rect x="65" y="15" width="20" height="20" fill="white"/>
+                    <rect x="70" y="20" width="10" height="10" fill="black"/>
+                    <rect x="10" y="60" width="30" height="30" fill="black"/>
+                    <rect x="15" y="65" width="20" height="20" fill="white"/>
+                    <rect x="20" y="70" width="10" height="10" fill="black"/>
+                    <rect x="50" y="50" width="15" height="15" fill="black"/>
+                    <rect x="75" y="60" width="15" height="25" fill="black"/>
+                  </svg>
+                </div>
+              </div>
+              <p class="text-muted small mb-2">Scan QR code using any UPI App (Google Pay, PhonePe, Paytm, BHIM)</p>
+              <div class="max-w-xs mx-auto">
+                <input type="text" class="form-control text-center mb-2" placeholder="or enter UPI ID (e.g. user@upi)" value="passenger@upi">
+              </div>
+              <input type="hidden" name="payment_method" value="UPI">
+            </div>
+
+            <!-- Card Pane -->
+            <div class="tab-pane fade" id="card-pane">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Card Number</label>
+                <input type="text" class="form-control" placeholder="4532 &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 8923" value="4532 8921 0042 8923">
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Expiry Date</label>
+                  <input type="text" class="form-control" placeholder="MM/YY" value="12/28">
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">CVV Code</label>
+                  <input type="password" class="form-control" placeholder="123" value="892">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Cardholder Name</label>
+                <input type="text" class="form-control" placeholder="Full Name on Card" value="{{ user.get_full_name|default:user.username }}">
+              </div>
+              <input type="hidden" name="payment_method" value="CARD">
+            </div>
+
+            <!-- Netbanking Pane -->
+            <div class="tab-pane fade" id="netbanking-pane">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Select Indian Bank</label>
+                <select class="form-select">
+                  <option>State Bank of India (SBI)</option>
+                  <option>HDFC Bank</option>
+                  <option>ICICI Bank</option>
+                  <option>Axis Bank</option>
+                  <option>Punjab National Bank</option>
+                </select>
+              </div>
+              <input type="hidden" name="payment_method" value="NETBANKING">
+            </div>
+
+          </div>
+
+          <!-- Sandbox Alert -->
+          <div class="alert alert-info py-2 small d-flex align-items-center mb-4">
+            <i class="fas fa-info-circle me-2 fs-5"></i>
+            <div>
+              <strong>Payment Sandbox Mode:</strong> Clicking "Pay Now" simulates an instant successful transaction without charging real money.
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-success btn-lg w-100 fw-bold rounded-pill shadow-sm">
+            Pay ₹{{ total_fare }} & Confirm Booking <i class="fas fa-arrow-right ms-2"></i>
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

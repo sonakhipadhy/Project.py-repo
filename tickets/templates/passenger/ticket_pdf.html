@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ticket PDF - {{ booking.booking_id }} | SmartBus Cloud</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { background: #f8fafc; font-family: system-ui, -apple-system, sans-serif; padding: 40px 0; }
+    .ticket-container { max-width: 750px; margin: 0 auto; background: #fff; border: 2px dashed #4f46e5; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; }
+    .ticket-head { background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); color: #fff; padding: 24px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .ticket-container { box-shadow: none; border-color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="text-center mb-4 no-print">
+    <button onclick="window.print()" class="btn btn-primary btn-lg rounded-pill px-4 fw-bold shadow">
+      <i class="fas fa-print me-2"></i> Print / Save as PDF
+    </button>
+    <a href="{% url 'passenger_dashboard' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4 ms-2">Back to Dashboard</a>
+  </div>
+
+  <div class="ticket-container">
+    <div class="ticket-head d-flex justify-content-between align-items-center">
+      <div>
+        <h3 class="fw-bold mb-0">SmartBus Cloud</h3>
+        <span class="small opacity-75">Digital Boarding Pass & Official E-Ticket</span>
+      </div>
+      <div class="text-end">
+        <span class="badge bg-white text-dark fw-bold fs-6">CONFIRMED</span>
+        <div class="small mt-1 opacity-75">{{ booking.booking_id }}</div>
+      </div>
+    </div>
+
+    <div class="p-4">
+      <div class="row g-4">
+        <div class="col-8">
+          <div class="row g-3">
+            <div class="col-6">
+              <span class="text-muted extra-small uppercase">Passenger Name</span>
+              <div class="fw-bold fs-6">{{ booking.passenger.get_full_name|default:booking.passenger.username }}</div>
+            </div>
+            <div class="col-6">
+              <span class="text-muted extra-small uppercase">Reserved Seats</span>
+              <div class="fw-bold fs-5 text-primary">{{ booking.seat_numbers }}</div>
+            </div>
+
+            <div class="col-6">
+              <span class="text-muted extra-small uppercase">Origin Station</span>
+              <div class="fw-bold fs-6">{{ route.source }}</div>
+              <div class="small text-muted">{{ schedule.departure_time|time:"h:i A" }}</div>
+            </div>
+
+            <div class="col-6">
+              <span class="text-muted extra-small uppercase">Destination Station</span>
+              <div class="fw-bold fs-6">{{ route.destination }}</div>
+              <div class="small text-muted">{{ schedule.arrival_time|time:"h:i A" }}</div>
+            </div>
+
+            <div class="col-6">
+              <span class="text-muted extra-small uppercase">Travel Date</span>
+              <div class="fw-bold fs-6">{{ schedule.travel_date|date:"D, M d, Y" }}</div>
+            </div>
+
+            <div class="col-6">
+              <span class="text-muted extra-small uppercase">Bus Details</span>
+              <div class="fw-bold fs-6">{{ bus.bus_name }}</div>
+              <div class="small text-muted">{{ bus.get_bus_type_display }}</div>
+            </div>
+
+            <div class="col-6">
+              <span class="text-muted extra-small uppercase">Payment Method</span>
+              <div class="fw-bold">{{ payment.get_payment_method_display|default:"Online Gateway" }}</div>
+            </div>
+
+            <div class="col-6">
+              <span class="text-muted extra-small uppercase">Transaction ID</span>
+              <div class="fw-bold text-success">{{ payment.transaction_id|default:"TXN-COMPLETED" }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-4 text-center border-start ps-4 d-flex flex-column justify-content-center align-items-center">
+          <div class="p-2 bg-white rounded border mb-2 shadow-sm">
+            <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="100" height="100" fill="white"/>
+              <rect x="10" y="10" width="30" height="30" fill="black"/>
+              <rect x="15" y="15" width="20" height="20" fill="white"/>
+              <rect x="20" y="20" width="10" height="10" fill="black"/>
+              <rect x="60" y="10" width="30" height="30" fill="black"/>
+              <rect x="65" y="15" width="20" height="20" fill="white"/>
+              <rect x="70" y="20" width="10" height="10" fill="black"/>
+              <rect x="10" y="60" width="30" height="30" fill="black"/>
+              <rect x="15" y="65" width="20" height="20" fill="white"/>
+              <rect x="20" y="70" width="10" height="10" fill="black"/>
+              <rect x="45" y="45" width="20" height="20" fill="black"/>
+              <rect x="70" y="55" width="20" height="30" fill="black"/>
+            </svg>
+          </div>
+          <div class="extra-small text-muted fw-bold">Ticket #: {{ ticket.ticket_number }}</div>
+          <div class="extra-small text-muted mt-1">Please present valid photo ID along with this ticket at boarding.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-light p-3 text-center border-top text-muted small">
+      &copy; 2026 SmartBus Cloud Fleet Network &bull; Emergency Support: +1 (800) 555-0199
+    </div>
+  </div>
+
+</body>
+</html>

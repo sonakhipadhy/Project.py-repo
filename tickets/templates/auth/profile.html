@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile Settings | SmartBus Cloud{% endblock %}
+
+{% block content %}
+<div class="container py-5 max-w-2xl mx-auto">
+  <div class="card card-custom p-4 shadow-lg border-0">
+    <h4 class="fw-bold mb-4 border-bottom pb-2"><i class="fas fa-user-gear text-primary me-2"></i> Account Profile Settings</h4>
+
+    <form action="{% url 'profile' %}" method="POST">
+      {% csrf_token %}
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">First Name</label>
+          <input type="text" name="first_name" value="{{ user.first_name }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Last Name</label>
+          <input type="text" name="last_name" value="{{ user.last_name }}" class="form-control">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Email Address</label>
+          <input type="email" name="email" value="{{ user.email }}" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Phone Number</label>
+          <input type="text" name="phone" value="{{ user.phone }}" class="form-control">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Address</label>
+        {{ profile_form.address }}
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">City</label>
+          {{ profile_form.city }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">State</label>
+          {{ profile_form.state }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Emergency Contact</label>
+          {{ profile_form.emergency_contact }}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">
+        <i class="fas fa-save me-1"></i> Save Profile Changes
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

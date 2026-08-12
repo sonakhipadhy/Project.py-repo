@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmed - {{ booking.booking_id }} | SmartBus Cloud{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-4xl mx-auto">
+  <div class="text-center mb-4">
+    <div class="rounded-circle bg-success bg-opacity-10 text-success d-inline-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px;">
+      <i class="fas fa-check-circle display-5"></i>
+    </div>
+    <h2 class="fw-extrabold mb-1">Booking Confirmed!</h2>
+    <p class="text-muted">Your seats have been reserved. Confirmation email has been sent to {{ user.email }}.</p>
+    <div class="badge bg-primary fs-6 px-3 py-2">Booking ID: {{ booking.booking_id }}</div>
+  </div>
+
+  <!-- Ticket Boarding Pass Card -->
+  <div class="ticket-boarding-pass mb-4">
+    <div class="ticket-header d-flex justify-content-between align-items-center">
+      <div>
+        <h4 class="fw-bold mb-0 text-white"><i class="fas fa-bus me-2"></i> {{ bus.bus_name }}</h4>
+        <span class="small opacity-75">{{ bus.get_bus_type_display }} &bull; {{ bus.operator.get_full_name|default:bus.operator.username }}</span>
+      </div>
+      <span class="badge bg-white text-dark fw-bold uppercase">CONFIRMED</span>
+    </div>
+
+    <div class="p-4">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-8">
+          <div class="row g-3">
+            <div class="col-6">
+              <span class="text-muted small">Passenger Name</span>
+              <div class="fw-bold fs-6">{{ user.get_full_name|default:user.username }}</div>
+            </div>
+            <div class="col-6">
+              <span class="text-muted small">Seats Booked</span>
+              <div class="fw-bold fs-6 text-primary">{{ booking.seat_numbers }}</div>
+            </div>
+            <div class="col-6">
+              <span class="text-muted small">Origin Station</span>
+              <div class="fw-bold fs-6">{{ route.source }}</div>
+              <div class="small text-muted">{{ schedule.departure_time|time:"h:i A" }}</div>
+            </div>
+            <div class="col-6">
+              <span class="text-muted small">Destination Station</span>
+              <div class="fw-bold fs-6">{{ route.destination }}</div>
+              <div class="small text-muted">{{ schedule.arrival_time|time:"h:i A" }}</div>
+            </div>
+            <div class="col-6">
+              <span class="text-muted small">Travel Date</span>
+              <div class="fw-bold fs-6">{{ schedule.travel_date|date:"D, M d, Y" }}</div>
+            </div>
+            <div class="col-6">
+              <span class="text-muted small">Payment TXN</span>
+              <div class="fw-bold fs-6 text-success">{{ payment.transaction_id }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4 text-center border-start-md ps-md-4">
+          <div class="p-2 bg-white d-inline-block rounded border mb-2 shadow-sm">
+            <!-- Simulated QR Code SVG -->
+            <svg width="120" height="120" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="100" height="100" fill="white"/>
+              <rect x="10" y="10" width="30" height="30" fill="black"/>
+              <rect x="15" y="15" width="20" height="20" fill="white"/>
+              <rect x="20" y="20" width="10" height="10" fill="black"/>
+              <rect x="60" y="10" width="30" height="30" fill="black"/>
+              <rect x="65" y="15" width="20" height="20" fill="white"/>
+              <rect x="70" y="20" width="10" height="10" fill="black"/>
+              <rect x="10" y="60" width="30" height="30" fill="black"/>
+              <rect x="15" y="65" width="20" height="20" fill="white"/>
+              <rect x="20" y="70" width="10" height="10" fill="black"/>
+              <rect x="45" y="45" width="20" height="20" fill="black"/>
+              <rect x="70" y="55" width="20" height="30" fill="black"/>
+            </svg>
+          </div>
+          <div class="extra-small text-muted fw-semibold">Ticket #: {{ ticket.ticket_number }}</div>
+          <div class="extra-small text-muted">Scan at boarding gate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="d-flex flex-wrap justify-content-center gap-3">
+    <a href="{% url 'ticket_pdf' booking.booking_id %}" target="_blank" class="btn btn-primary btn-lg rounded-pill px-4 fw-bold shadow-sm">
+      <i class="fas fa-file-pdf me-2"></i> View & Print PDF Ticket
+    </a>
+    <a href="{% url 'passenger_dashboard' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4 fw-semibold">
+      <i class="fas fa-list me-2"></i> Go to Booking History
+    </a>
+  </div>
+</div>
+{% endblock %}

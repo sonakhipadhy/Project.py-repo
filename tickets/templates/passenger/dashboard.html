@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Passenger Dashboard | SmartBus Cloud{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1"><i class="fas fa-id-card text-primary me-2"></i> Passenger Dashboard</h3>
+      <p class="text-muted small mb-0">Manage your active reservations, digital tickets, and payment history</p>
+    </div>
+    <a href="{% url 'search_buses' %}" class="btn btn-primary btn-sm rounded-pill fw-bold">
+      <i class="fas fa-plus me-1"></i> Book New Ticket
+    </a>
+  </div>
+
+  <!-- KPI Overview Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="card card-custom p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <span class="text-muted small">Total Reservations</span>
+            <h3 class="fw-bold mb-0 text-primary">{{ bookings.count }}</h3>
+          </div>
+          <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3">
+            <i class="fas fa-ticket-alt fs-4"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card card-custom p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <span class="text-muted small">Upcoming Trips</span>
+            <h3 class="fw-bold mb-0 text-info">{{ upcoming_trips.count }}</h3>
+          </div>
+          <div class="rounded-circle bg-info bg-opacity-10 text-info p-3">
+            <i class="fas fa-bus fs-4"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card card-custom p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <span class="text-muted small">Total Spent</span>
+            <h3 class="fw-bold mb-0 text-success">₹{{ total_spent }}</h3>
+          </div>
+          <div class="rounded-circle bg-success bg-opacity-10 text-success p-3">
+            <i class="fas fa-wallet fs-4"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs Navigation -->
+  <div class="card card-custom p-4">
+    <ul class="nav nav-tabs mb-4" id="dashboardTabs" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active fw-bold" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button">
+          <i class="fas fa-clock me-1 text-primary"></i> Upcoming Trips ({{ upcoming_trips.count }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-bold" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button">
+          <i class="fas fa-history me-1 text-secondary"></i> Past / Cancelled ({{ past_trips.count }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-bold" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments" type="button">
+          <i class="fas fa-receipt me-1 text-success"></i> Payment History
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="dashboardTabsContent">
+      
+      <!-- Upcoming Trips Tab -->
+      <div class="tab-pane fade show active" id="upcoming">
+        {% for b in upcoming_trips %}
+          <div class="card card-custom mb-3 p-3 border">
+            <div class="row align-items-center g-3">
+              <div class="col-md-4">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold mb-1">CONFIRMED</span>
+                <h5 class="fw-bold mb-1 text-primary">{{ b.schedule.bus.bus_name }}</h5>
+                <div class="small text-muted">Booking ID: <strong>{{ b.booking_id }}</strong></div>
+                <div class="small text-muted">Seats: <strong class="text-dark">{{ b.seat_numbers }}</strong></div>
+              </div>
+
+              <div class="col-md-5">
+                <div class="fw-bold">{{ b.schedule.route.source }} &rarr; {{ b.schedule.route.destination }}</div>
+                <div class="small text-muted">
+                  <i class="fas fa-calendar me-1 text-warning"></i> {{ b.schedule.travel_date|date:"D, M d, Y" }} at {{ b.schedule.departure_time|time:"h:i A" }}
+                </div>
+                <div class="extra-small text-muted">Operator: {{ b.schedule.bus.operator.get_full_name|default:b.schedule.bus.operator.username }}</div>
+              </div>
+
+              <div class="col-md-3 text-md-end">
+                <div class="fw-bold text-success h5 mb-2">₹{{ b.total_fare }}</div>
+                <div class="d-flex flex-column gap-2">
+                  <a href="{% url 'ticket_pdf' b.booking_id %}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                    <i class="fas fa-download me-1"></i> Ticket PDF
+                  </a>
+                  <a href="{% url 'cancel_booking' b.booking_id %}" class="btn btn-sm btn-outline-danger rounded-pill">
+                    Cancel Booking
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="text-center py-5 text-muted">
+            <i class="fas fa-ticket-alt display-4 mb-3 opacity-50"></i>
+            <h5>No upcoming trips found</h5>
+            <p class="small">Ready for your next journey? Search available buses now.</p>
+            <a href="{% url 'search_buses' %}" class="btn btn-primary btn-sm rounded-pill px-4">Search Buses</a>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Past / Cancelled Trips Tab -->
+      <div class="tab-pane fade" id="past">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Route</th>
+                <th>Travel Date</th>
+                <th>Seats</th>
+                <th>Fare</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in past_trips %}
+                <tr>
+                  <td class="fw-bold">{{ b.booking_id }}</td>
+                  <td>{{ b.schedule.route.source }} &rarr; {{ b.schedule.route.destination }}</td>
+                  <td>{{ b.schedule.travel_date|date:"M d, Y" }}</td>
+                  <td>{{ b.seat_numbers }}</td>
+                  <td>₹{{ b.total_fare }}</td>
+                  <td>
+                    {% if b.status == 'CONFIRMED' %}
+                      <span class="badge bg-secondary">Completed</span>
+                    {% else %}
+                      <span class="badge bg-danger">Cancelled</span>
+                      {% if b.refund_amount > 0 %}
+                        <div class="extra-small text-muted">Refund: ₹{{ b.refund_amount }}</div>
+                      {% endif %}
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{% url 'ticket_pdf' b.booking_id %}" target="_blank" class="btn btn-sm btn-light border">
+                      <i class="fas fa-file-alt"></i> View
+                    </a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No past or cancelled bookings.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Payments Tab -->
+      <div class="tab-pane fade" id="payments">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Booking ID</th>
+                <th>Date</th>
+                <th>Method</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in payments %}
+                <tr>
+                  <td class="fw-bold text-primary">{{ p.transaction_id }}</td>
+                  <td>{{ p.booking.booking_id }}</td>
+                  <td>{{ p.paid_at|date:"M d, Y H:i" }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ p.get_payment_method_display }}</span></td>
+                  <td class="fw-bold">₹{{ p.amount }}</td>
+                  <td>
+                    {% if p.status == 'SUCCESS' %}
+                      <span class="badge bg-success">Success</span>
+                    {% elif p.status == 'REFUNDED' %}
+                      <span class="badge bg-warning text-dark">Refunded</span>
+                    {% else %}
+                      <span class="badge bg-danger">Failed</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No payment transactions found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

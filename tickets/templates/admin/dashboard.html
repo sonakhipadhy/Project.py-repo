@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}System Analytics & Admin Dashboard | SmartBus Cloud{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h3 class="fw-bold mb-1"><i class="fas fa-chart-pie text-primary me-2"></i> System Analytics & Admin Dashboard</h3>
+      <p class="text-muted small mb-0">Real-time metrics, fleet analytics, operator management, and financial reporting</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'export_reports' %}?type=bookings&format=csv" class="btn btn-outline-success btn-sm rounded-pill fw-bold">
+        <i class="fas fa-file-excel me-1"></i> Export Bookings (CSV)
+      </a>
+      <a href="{% url 'export_reports' %}?type=revenue&format=csv" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
+        <i class="fas fa-file-invoice-dollar me-1"></i> Export Revenue (CSV)
+      </a>
+      <a href="{% url 'export_reports' %}?type=bookings&format=pdf" target="_blank" class="btn btn-primary btn-sm rounded-pill fw-bold">
+        <i class="fas fa-print me-1"></i> Print PDF Report
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Overview Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4 col-lg-2">
+      <div class="card card-custom p-3 text-center">
+        <span class="text-muted extra-small">Total Buses</span>
+        <h4 class="fw-bold text-primary mb-0">{{ total_buses }}</h4>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <div class="card card-custom p-3 text-center">
+        <span class="text-muted extra-small">Operators</span>
+        <h4 class="fw-bold text-info mb-0">{{ total_operators }}</h4>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <div class="card card-custom p-3 text-center">
+        <span class="text-muted extra-small">Passengers</span>
+        <h4 class="fw-bold text-success mb-0">{{ total_passengers }}</h4>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+      <div class="card card-custom p-3 text-center">
+        <span class="text-muted extra-small">Total Bookings</span>
+        <h4 class="fw-bold text-warning mb-0">{{ total_bookings }}</h4>
+      </div>
+    </div>
+    <div class="col-md-4 col-lg-4">
+      <div class="card card-custom p-3 text-center bg-primary bg-opacity-10 border-primary">
+        <span class="text-primary fw-semibold extra-small">Total Platform Revenue</span>
+        <h3 class="fw-extrabold text-primary mb-0">₹{{ total_revenue }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Admin Links -->
+  <div class="d-flex gap-3 mb-4">
+    <a href="{% url 'manage_users' %}" class="btn btn-light border btn-sm fw-semibold"><i class="fas fa-users-cog text-primary me-1"></i> Manage Users & Roles</a>
+    <a href="{% url 'approve_buses' %}" class="btn btn-light border btn-sm fw-semibold"><i class="fas fa-check-double text-warning me-1"></i> Bus Approvals Queue ({% if pending_buses.count > 0 %}<span class="badge bg-warning text-dark">{{ pending_buses.count }}</span>{% else %}0{% endif %})</a>
+  </div>
+
+  <!-- 6 Dynamic Chart.js Analytics Grid -->
+  <div class="row g-4 mb-4">
+    
+    <!-- Chart 1: Daily Bookings -->
+    <div class="col-lg-6">
+      <div class="card card-custom p-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-chart-line text-primary me-2"></i> Daily Booking Volume (Last 7 Days)</h6>
+        <div style="height: 250px;">
+          <canvas id="chart-daily-bookings"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Monthly Revenue -->
+    <div class="col-lg-6">
+      <div class="card card-custom p-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-chart-bar text-info me-2"></i> Monthly Revenue Growth (₹)</h6>
+        <div style="height: 250px;">
+          <canvas id="chart-monthly-revenue"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 3: Bus Occupancy % -->
+    <div class="col-lg-4">
+      <div class="card card-custom p-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-percentage text-success me-2"></i> Route Occupancy Rate (%)</h6>
+        <div style="height: 220px;">
+          <canvas id="chart-occupancy"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 4: Popular Routes -->
+    <div class="col-lg-4">
+      <div class="card card-custom p-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-pie-chart text-warning me-2"></i> Popular Routes Share</h6>
+        <div style="height: 220px;">
+          <canvas id="chart-popular-routes"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 5: Payment Stats -->
+    <div class="col-lg-4">
+      <div class="card card-custom p-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-credit-card text-danger me-2"></i> Payment Gateway Health</h6>
+        <div style="height: 220px;">
+          <canvas id="chart-payment-stats"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 6: Cancellation Trends -->
+    <div class="col-lg-12">
+      <div class="card card-custom p-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-arrow-trend-down text-danger me-2"></i> Cancellation Rate Trends (%)</h6>
+        <div style="height: 200px;">
+          <canvas id="chart-cancellation-trends"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recent System Bookings Table -->
+  <div class="card card-custom p-4">
+    <h5 class="fw-bold mb-3"><i class="fas fa-list-check text-primary me-2"></i> Recent Platform Bookings</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Passenger</th>
+            <th>Route</th>
+            <th>Bus Number</th>
+            <th>Seats</th>
+            <th>Total Fare</th>
+            <th>Status</th>
+            <th>Booked At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in recent_bookings %}
+            <tr>
+              <td class="fw-bold text-primary">{{ b.booking_id }}</td>
+              <td>{{ b.passenger.username }}</td>
+              <td>{{ b.schedule.route.source }} &rarr; {{ b.schedule.route.destination }}</td>
+              <td><span class="badge bg-light text-dark border">{{ b.schedule.bus.bus_number }}</span></td>
+              <td>{{ b.seat_numbers }}</td>
+              <td class="fw-bold text-success">₹{{ b.total_fare }}</td>
+              <td>
+                {% if b.status == 'CONFIRMED' %}
+                  <span class="badge bg-success">Confirmed</span>
+                {% else %}
+                  <span class="badge bg-danger">Cancelled</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ b.booked_at|date:"M d, Y H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No recent bookings recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
